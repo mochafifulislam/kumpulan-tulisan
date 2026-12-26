@@ -10,6 +10,7 @@ export function getStaticPaths() {
 }
 
 const { book } = Astro.props;
+const essayUrls = book.essays.map((e) => `/buku/${book.slug}/${e.slug}`);
 ---
 <BaseLayout title={`${book.title} — Moch Afiful Islam`} description={`Daftar ${book.essays.length} tulisan dalam buku ${book.title}.`}>
   <a class="back-link" href="/">← Kembali ke Rak Buku</a>
@@ -28,6 +29,10 @@ const { book } = Astro.props;
     <div class="book-hero-info">
       <h1>{book.title}</h1>
       <p>{book.essays.length} tulisan dalam buku ini</p>
+      <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+        <button class="btn-random" id="randomBtn" type="button">✦ Baca Acak</button>
+        <button class="btn-ghost btn-border" id="copyBookBtn" type="button">Salin tautan buku</button>
+      </div>
     </div>
   </div>
 
@@ -44,4 +49,17 @@ const { book } = Astro.props;
       </a>
     ))}
   </div>
+
+  <script is:inline define:vars={{ essayUrls }}>
+    document.getElementById('randomBtn')?.addEventListener('click', () => {
+      if (!essayUrls.length) return;
+      const target = essayUrls[Math.floor(Math.random() * essayUrls.length)];
+      location.href = target;
+    });
+
+    document.getElementById('copyBookBtn')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(location.href);
+      window.showToast?.('Tautan buku disalin');
+    });
+  </script>
 </BaseLayout>

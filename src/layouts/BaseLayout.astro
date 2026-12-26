@@ -87,6 +87,8 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
     <div class="footer-copy">© 2026 Moch Afiful Islam</div>
   </footer>
 
+<div id="toast">Tautan disalin</div>
+
   <script is:inline>
     const THEME_KEY = 'esai_book_theme';
     const saved = localStorage.getItem(THEME_KEY) || 'paper';
@@ -123,6 +125,13 @@ const canonicalURL = new URL(Astro.url.pathname, Astro.site);
         document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
       });
     }
+    window.showToast = function (msg) {
+      const t = document.getElementById('toast');
+      if (!t) return;
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    };
   </script>
 </body>
 </html>

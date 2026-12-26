@@ -34,6 +34,7 @@ const { book, essay, prev, next } = Astro.props;
         <span style="margin:0 8px;">•</span>
         <span>{essay.readTime}</span>
       </div>
+      <button class="btn-ghost btn-border" id="copyEssayBtn" type="button">Salin tautan</button>
     </div>
     <div class="reader-content" id="readerContent" set:html={essay.html} />
 
@@ -58,4 +59,11 @@ const { book, essay, prev, next } = Astro.props;
 
     <Giscus />
   </article>
+
+  <script is:inline>
+    document.getElementById('copyEssayBtn')?.addEventListener('click', () => {
+      navigator.clipboard?.writeText(location.href);
+      window.showToast?.('Tautan tulisan disalin');
+    });
+  </script>
 </BaseLayout>
