@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Moch Afiful Islam — Kumpulan Esai</title>
+  <title>Moch Afiful Islam — Kumpulan Tulisan</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
@@ -457,78 +457,6 @@
       color: var(--ink-muted);
     }
 
-    /* Modal */
-    .modal-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0,0,0,0.45);
-      backdrop-filter: blur(4px);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 20px;
-      z-index: 60;
-    }
-    .modal-overlay.open { display: flex; }
-    .modal {
-      background: var(--bg);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      max-width: 440px;
-      width: 100%;
-      padding: 28px;
-      box-shadow: 0 24px 48px rgba(0,0,0,0.18);
-    }
-    .modal h3 {
-      font-family: var(--font-serif);
-      font-size: 1.35rem;
-      font-weight: 500;
-      margin-bottom: 6px;
-    }
-    .modal p {
-      font-size: 0.84rem;
-      color: var(--ink-soft);
-      margin-bottom: 20px;
-      line-height: 1.55;
-    }
-    .field { margin-bottom: 14px; }
-    .field label {
-      display: block;
-      font-size: 0.76rem;
-      font-weight: 600;
-      color: var(--ink-soft);
-      margin-bottom: 5px;
-    }
-    .field input {
-      width: 100%;
-      padding: 9px 12px;
-      border-radius: 8px;
-      border: 1px solid var(--border);
-      background: var(--surface);
-      color: var(--ink);
-      font-family: var(--font-sans);
-      font-size: 0.85rem;
-      outline: none;
-    }
-    .field input:focus { border-color: var(--accent); }
-    .modal-actions {
-      display: flex;
-      justify-content: flex-end;
-      gap: 8px;
-      margin-top: 22px;
-    }
-    .btn-primary {
-      background: var(--ink);
-      color: var(--bg);
-      border: none;
-      padding: 8px 16px;
-      border-radius: 8px;
-      font-size: 0.82rem;
-      font-weight: 500;
-      cursor: pointer;
-    }
-    .btn-primary:hover { opacity: 0.9; }
-
     /* Toast */
     #toast {
       position: fixed;
@@ -578,11 +506,9 @@
         <h1>Himpunan tulisan yang dirawat perlahan menuju sebuah buku.</h1>
         <p>Esai tentang adab, waktu, perjalanan, dan hal-hal kecil yang layak dicatat sebelum berlalu. Setiap bab diperbarui langsung dari berkas Markdown.</p>
         <div class="hero-meta">
-          <span id="statCount">3 Esai</span>
+          <span id="statCount">Memuat tulisan...</span>
           <span>•</span>
-          <span id="statSource">Sumber: Draf Lokal</span>
-          <span>•</span>
-          <button class="btn-ghost" style="padding:2px 6px; color:var(--accent);" onclick="openModal()">Hubungkan GitHub</button>
+          <span id="statSource">GitHub: mochafifulislam/kumpulan-tulisan</span>
         </div>
       </div>
 
@@ -619,73 +545,17 @@
     <span>Ditulis dalam Markdown • Siap dibukukan</span>
   </footer>
 
-  <!-- Modal Config GitHub -->
-  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
-    <div class="modal">
-      <h3>Hubungkan Repositori GitHub</h3>
-      <p>Masukkan repositori publik yang menyimpan file <code>.md</code> esai kamu. Daftar tulisan, bab, dan jumlah esai akan menyesuaikan otomatis.</p>
-      <div class="field">
-        <label>Username GitHub</label>
-        <input id="cfgOwner" type="text" placeholder="mochafifulislam" />
-      </div>
-      <div class="field">
-        <label>Nama Repository</label>
-        <input id="cfgRepo" type="text" placeholder="kumpulan-esai" />
-      </div>
-      <div class="field">
-        <label>Nama Folder Esai</label>
-        <input id="cfgFolder" type="text" value="esai" />
-      </div>
-      <div class="modal-actions">
-        <button class="btn-ghost" onclick="closeModal()">Batal</button>
-        <button class="btn-primary" onclick="saveConfig()">Simpan &amp; Muat</button>
-      </div>
-    </div>
-  </div>
-
   <div id="toast">Tautan disalin</div>
 
   <script>
-    const CONFIG_KEY = 'esai_book_gh_cfg';
+    // Konfigurasi langsung terhubung ke repo kamu
+    const REPO_CONFIG = {
+      owner: 'mochafifulislam',
+      repo: 'kumpulan-tulisan',
+      folder: 'tulisan'
+    };
+
     const THEME_KEY = 'esai_book_theme';
-
-    const SAMPLE_ESSAYS = [
-      {
-        slug: 'persaudaraan-muslim',
-        judul: 'Persaudaraan Muslim',
-        tanggal: '2024-09-10',
-        bab: 'Refleksi Sosial',
-        body: `Hidup di dunia merupakan transit sebelum manusia hidup kekal di akhirat. Tentunya dalam hidup di dunia kita tidak bisa sendiri, karena manusia merupakan makhluk lemah yang membutuhkan manusia lainnya dalam melakukan aktivitas yaumiyyah.
-
-Dalam berinteraksi dengan orang lain, kita perlu memperhatikan tata krama dan adab agar tidak terjadi salah paham maupun permusuhan antar sesama. Dalam Islam dikenal sebutan *ukhuwwah islamiyyah* yang berarti persaudaraan sesama muslim—sebuah bentuk interaksi yang tidak berhenti pada sapaan, melainkan kesediaan untuk saling menjaga marwah.
-
-> Persaudaraan sejati diuji bukan saat keadaan lapang, melainkan ketika perbedaan cara pandang menuntut kelapangan dada.
-
-Pada akhirnya, merawat persaudaraan adalah investasi jangka panjang: baik untuk ketenangan ruang sosial hari ini maupun bekal yang akan kita bawa kelak.`
-      },
-      {
-        slug: 'hifzhul-lisan',
-        judul: 'Hifzhul Lisan (Khutbah Jumat)',
-        tanggal: '2024-03-01',
-        bab: 'Refleksi Sosial',
-        body: `Setiap manusia pasti menginginkan keselamatan pada setiap urusan hidupnya. Ketika kita melakukan perjalanan—dari rumah ke kampus misalnya—sudah pasti kita mengharapkan keselamatan di sepanjang jalan.
-
-Namun keselamatan sering kali bukan hanya tentang apa yang menimpa kita dari luar, melainkan apa yang keluar dari diri kita sendiri, terutama melalui lisan. Di era ketika setiap orang dapat mengetik dan menyebarkan opini dalam hitungan detik, menjaga lisan berarti pula menjaga jari dan tulisan.
-
----
-
-Menulis dengan hati-hati, menahan diri dari komentar yang tak perlu, dan memilih kata yang membangun adalah bentuk sederhana dari *hifzhul lisan* di ruang digital.`
-      },
-      {
-        slug: 'catatan-tentang-waktu-yang-pulang',
-        judul: 'Catatan Kecil Tentang Waktu yang Pulang',
-        tanggal: '2026-12-20',
-        bab: 'Perjalanan',
-        body: `Ada fase ketika kita merasa semua hal harus selesai secepat mungkin. Kita mengukur hari dari seberapa panjang daftar tugas yang tercentang, seberapa cepat langkah mengejar target berikutnya, lalu lupa menoleh sejenak untuk menikmati proses yang sedang dijalani.
-
-Padahal, tulisan yang jujur justru lahir ketika kita memberi ruang bagi jeda. Seperti halnya sebuah buku yang disusun perlahan dari satu esai ke esai lain, tidak ada bab yang perlu dipaksa matang dalam semalam.`
-      }
-    ];
 
     let essays = [];
     let activeChapter = 'Semua';
@@ -757,35 +627,28 @@ Padahal, tulisan yang jujur justru lahir ketika kita memberi ruang bagi jeda. Se
     }
 
     async function loadEssays() {
-      let cfg = {};
-      try { cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}'); } catch (e) {}
-
-      if (!cfg.owner || !cfg.repo) {
-        essays = SAMPLE_ESSAYS.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-        document.getElementById('statSource').textContent = 'Sumber: Draf Lokal';
-        renderTabs();
-        renderList();
-        return;
-      }
-
+      const listEl = document.getElementById('essayList');
+      listEl.innerHTML = `<p style="padding:48px 0; text-align:center; color:var(--ink-muted); font-family:var(--font-serif);">Memuat daftar tulisan dari GitHub…</p>`;
       try {
-        const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder || 'esai'}`);
-        if (!res.ok) throw new Error();
+        const res = await fetch(`https://api.github.com/repos/${REPO_CONFIG.owner}/${REPO_CONFIG.repo}/contents/${REPO_CONFIG.folder}`);
+        if (!res.ok) throw new Error('Gagal mengakses repo');
         const files = (await res.json()).filter(f => f.type === 'file' && f.name.endsWith('.md'));
-        if (!files.length) throw new Error();
+        if (!files.length) {
+          document.getElementById('statCount').textContent = '0 Esai';
+          listEl.innerHTML = `<p style="padding:48px 0; text-align:center; color:var(--ink-muted); font-family:var(--font-serif);">Belum ada file .md di folder <code>${REPO_CONFIG.folder}</code>.</p>`;
+          return;
+        }
         const loaded = await Promise.all(files.map(async f => {
           const t = await (await fetch(f.download_url)).text();
           return parseMD(t, f.name.replace(/\.md$/i, ''));
         }));
         essays = loaded.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-        document.getElementById('statSource').textContent = `GitHub: ${cfg.owner}/${cfg.repo}`;
+        renderTabs();
+        renderList();
       } catch (e) {
-        essays = SAMPLE_ESSAYS.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
-        document.getElementById('statSource').textContent = 'Sumber: Draf Lokal (Gagal sync)';
-        toast('Repo GitHub tidak dapat dimuat');
+        document.getElementById('statCount').textContent = 'Gagal memuat';
+        listEl.innerHTML = `<p style="padding:48px 0; text-align:center; color:var(--ink-muted); font-family:var(--font-serif);">Tidak dapat memuat tulisan dari GitHub. Pastikan repositori bersifat publik.</p>`;
       }
-      renderTabs();
-      renderList();
     }
 
     function renderTabs() {
@@ -890,25 +753,6 @@ Padahal, tulisan yang jujur justru lahir ketika kita memberi ruang bagi jeda. Se
       t.textContent = msg;
       t.classList.add('show');
       setTimeout(() => t.classList.remove('show'), 2000);
-    }
-
-    function openModal() {
-      let cfg = {};
-      try { cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}'); } catch (e) {}
-      document.getElementById('cfgOwner').value = cfg.owner || '';
-      document.getElementById('cfgRepo').value = cfg.repo || '';
-      document.getElementById('cfgFolder').value = cfg.folder || 'esai';
-      document.getElementById('modalOverlay').classList.add('open');
-    }
-    function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
-    function saveConfig() {
-      localStorage.setItem(CONFIG_KEY, JSON.stringify({
-        owner: document.getElementById('cfgOwner').value.trim(),
-        repo: document.getElementById('cfgRepo').value.trim(),
-        folder: document.getElementById('cfgFolder').value.trim() || 'esai'
-      }));
-      closeModal();
-      loadEssays();
     }
 
     document.getElementById('searchInput').addEventListener('input', renderList);
