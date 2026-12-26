@@ -812,7 +812,16 @@
       .btn-ghost { font-size: 0.74rem; padding: 5px 7px; }
       .notif-btn { padding: 5px 7px; }
       .container { padding: 40px 20px 64px; }
-      .book-grid { grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); }
+      .book-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; }
+      .book-grid .book-cover { padding: 18px 14px 16px 20px; border-radius: 3px 9px 9px 3px; }
+      .book-grid .book-cover::before { left: 8px; }
+      .book-grid .book-cover::after { inset: 9px 9px 9px 14px; }
+      .book-grid .cover-top { font-size: 0.56rem; letter-spacing: 0.14em; }
+      .book-grid .cover-title { font-size: 1.12rem; margin-bottom: 7px; }
+      .book-grid .cover-line { width: 24px; }
+      .book-grid .cover-bottom { font-size: 0.62rem; }
+      .book-meta-title { font-size: 1rem; }
+      .book-meta-sub { font-size: 0.72rem; }
       .book-hero { grid-template-columns: 110px 1fr; gap: 18px; }
       .book-hero .cover-title { font-size: 0.98rem; }
       .essay-row { grid-template-columns: 1fr; gap: 6px; padding: 22px 8px; }
