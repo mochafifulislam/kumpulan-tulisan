@@ -723,7 +723,10 @@
         <div class="book-hero-info">
           <h2 id="activeBookTitle"></h2>
           <p id="activeBookStats"></p>
-          <button class="btn-random" onclick="openRandom()">✦ Baca Acak</button>
+          <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center;">
+            <button class="btn-random" onclick="openRandom()">✦ Baca Acak</button>
+            <button class="btn-ghost btn-border" onclick="copyBookLink()">Salin tautan buku</button>
+          </div>
         </div>
       </div>
 
@@ -904,6 +907,7 @@
         }));
         essays = loaded.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
         renderShelf();
+        handleRoute();
       } catch (e) {
         document.getElementById('shelfCount').textContent = 'Gagal memuat';
         grid.innerHTML = `<p style="padding:36px 0; color:var(--ink-muted); font-family:var(--font-serif);">Tidak dapat memuat daftar buku saat ini. Silakan coba beberapa saat lagi.</p>`;
@@ -943,7 +947,14 @@
       }).join('');
     }
 
-    function openBook(title, vol = 1) {
+    function slugify(str) {
+      return (str || '').toLowerCase().trim()
+        .replace(/[^a-z0-9\s-]/g, '')
+        .replace(/\s+/g, '-')
+        .replace(/-+/g, '-');
+    }
+
+    function openBook(title, vol = 1, pushHash = true) {
       activeBook = title;
       bookEssays = essays.filter(e => (e.bab || 'Refleksi Sosial') === title);
 
@@ -958,6 +969,11 @@
       document.getElementById('activeBookTitle').textContent = title;
       document.getElementById('activeBookStats').textContent = `${bookEssays.length} tulisan dalam buku ini`;
       document.getElementById('searchInput').value = '';
+
+      if (pushHash) {
+        const target = '#buku/' + slugify(title);
+        if (location.hash !== target) history.pushState(null, '', target);
+      }
 
       renderBookList();
       window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -993,7 +1009,7 @@
       openEssay(Math.floor(Math.random() * bookEssays.length));
     }
 
-    function openEssay(idx) {
+    function openEssay(idx, pushHash = true) {
       const e = bookEssays[idx];
       if (!e) return;
       currentIndex = idx;
@@ -1009,6 +1025,11 @@
       document.getElementById('readerTime').textContent = readTime(e.body);
       document.getElementById('readerContent').innerHTML = marked.parse(e.body);
 
+      if (pushHash) {
+        const target = '#buku/' + slugify(activeBook) + '/' + e.slug;
+        if (location.hash !== target) history.pushState(null, '', target);
+      }
+
       const prev = bookEssays[idx - 1];
       const next = bookEssays[idx + 1];
       document.getElementById('readerNav').innerHTML = `
@@ -1018,24 +1039,69 @@
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function backToBook() {
+    function backToBook(pushHash = true) {
       document.getElementById('readerView').style.display = 'none';
       document.getElementById('bookView').style.display = 'block';
       document.getElementById('fontDecBtn').style.display = 'none';
       document.getElementById('fontIncBtn').style.display = 'none';
       document.getElementById('progressBar').style.width = '0%';
+      if (pushHash && activeBook) {
+        const target = '#buku/' + slugify(activeBook);
+        if (location.hash !== target) history.pushState(null, '', target);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
-    function showHome() {
+    function showHome(pushHash = true) {
       document.getElementById('readerView').style.display = 'none';
       document.getElementById('bookView').style.display = 'none';
       document.getElementById('homeView').style.display = 'block';
       document.getElementById('fontDecBtn').style.display = 'none';
       document.getElementById('fontIncBtn').style.display = 'none';
       document.getElementById('progressBar').style.width = '0%';
+      if (pushHash && location.hash) {
+        history.pushState(null, '', location.pathname + location.search);
+      }
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
+
+    function handleRoute() {
+      if (!essays.length) return;
+      const hash = decodeURIComponent(location.hash || '').replace(/^#/, '');
+      if (!hash) {
+        showHome(false);
+        return;
+      }
+      const books = [...new Set(essays.map(e => e.bab || 'Refleksi Sosial'))];
+      if (hash.startsWith('buku/')) {
+        const parts = hash.slice(5).split('/').filter(Boolean);
+        const bookSlug = parts[0];
+        const essaySlug = parts[1];
+        const bIdx = books.findIndex(b => slugify(b) === bookSlug);
+        if (bIdx !== -1) {
+          const title = books[bIdx];
+          openBook(title, bIdx + 1, false);
+          if (essaySlug) {
+            const eIdx = bookEssays.findIndex(x => x.slug === essaySlug);
+            if (eIdx !== -1) openEssay(eIdx, false);
+          }
+          return;
+        }
+      }
+      // Fallback: tautan lama langsung pakai #slug-tulisan
+      const found = essays.find(x => x.slug === hash);
+      if (found) {
+        const bTitle = found.bab || 'Refleksi Sosial';
+        const bIdx = books.indexOf(bTitle);
+        openBook(bTitle, bIdx + 1, false);
+        const eIdx = bookEssays.findIndex(x => x.slug === found.slug);
+        if (eIdx !== -1) openEssay(eIdx, false);
+      } else {
+        showHome(false);
+      }
+    }
+
+    window.addEventListener('popstate', handleRoute);
 
     window.addEventListener('scroll', () => {
       if (document.getElementById('readerView').style.display !== 'block') return;
@@ -1044,9 +1110,15 @@
       document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
     });
 
+    function copyBookLink() {
+      const url = location.href.split('#')[0] + (activeBook ? '#buku/' + slugify(activeBook) : '');
+      navigator.clipboard?.writeText(url);
+      toast('Tautan buku disalin');
+    }
+
     function copyLink() {
       const e = bookEssays[currentIndex];
-      const url = location.href.split('#')[0] + (e ? '#' + e.slug : '');
+      const url = location.href.split('#')[0] + (e ? '#buku/' + slugify(activeBook) + '/' + e.slug : '');
       navigator.clipboard?.writeText(url);
       toast('Tautan tulisan disalin');
     }
