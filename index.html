@@ -493,7 +493,7 @@
       <div class="nav-actions">
         <button class="btn-ghost" id="fontDecBtn" title="Perkecil Huruf" style="display:none;" onclick="changeFont(-0.08)">A-</button>
         <button class="btn-ghost" id="fontIncBtn" title="Perbesar Huruf" style="display:none;" onclick="changeFont(0.08)">A+</button>
-        <button class="btn-ghost btn-border" onclick="toggleTheme()" id="themeBtn">Malam</button>
+        <button class="btn-ghost btn-border" onclick="toggleTheme()" id="themeBtn" title="Ganti tema gelap/cerah" aria-label="Ganti tema" style="font-size:1rem;padding:4px 10px;">☾</button>
       </div>
     </div>
   </header>
@@ -565,7 +565,9 @@
     function initTheme() {
       const saved = localStorage.getItem(THEME_KEY) || 'paper';
       document.documentElement.setAttribute('data-theme', saved);
-      document.getElementById('themeBtn').textContent = saved === 'dark' ? 'Kertas' : 'Malam';
+      const btn = document.getElementById('themeBtn');
+      btn.textContent = saved === 'dark' ? '☀' : '☾';
+      btn.title = saved === 'dark' ? 'Mode cerah' : 'Mode gelap';
     }
 
     function toggleTheme() {
@@ -573,7 +575,9 @@
       const next = cur === 'dark' ? 'paper' : 'dark';
       document.documentElement.setAttribute('data-theme', next);
       localStorage.setItem(THEME_KEY, next);
-      document.getElementById('themeBtn').textContent = next === 'dark' ? 'Kertas' : 'Malam';
+      const btn = document.getElementById('themeBtn');
+      btn.textContent = next === 'dark' ? '☀' : '☾';
+      btn.title = next === 'dark' ? 'Mode cerah' : 'Mode gelap';
     }
 
     function changeFont(delta) {
@@ -583,9 +587,10 @@
 
     function parseMD(raw, slug) {
       const cleanTitle = slug.replace(/^\d+[-_\s]*/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
-      const meta = { slug, judul: cleanTitle, tanggal: new Date().toISOString().slice(0, 10), bab: 'Esai' };
-      // Bersihkan BOM UTF-8 & normalisasi line ending Windows (\r\n)
+      const meta = { slug, judul: cleanTitle, tanggal: new Date().toISOString().slice(0, 10), bab: 'Refleksi Sosial' };
       let body = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim();
+
+      // Case 1: frontmatter standar dengan --- ... ---
       const fmMatch = body.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
       if (fmMatch) {
         fmMatch[1].split('\n').forEach(line => {
@@ -598,7 +603,30 @@
           if (k === 'bab' || k === 'kategori' || k === 'chapter') meta.bab = v;
         });
         body = fmMatch[2].trim();
+      } else {
+        // Case 2: fallback jika garis --- tidak ada/rusak di baris awal file
+        const lines = body.split('\n');
+        let consumed = 0;
+        for (let i = 0; i < Math.min(lines.length, 6); i++) {
+          const l = lines[i].trim();
+          if (l === '---' || l === '') { consumed = i + 1; continue; }
+          const m = l.match(/^(judul|title|tanggal|date|bab|kategori|chapter)\s*:\s*(.+)$/i);
+          if (m) {
+            const k = m[1].toLowerCase();
+            const v = m[2].trim().replace(/^["']|["']$/g, '');
+            if (k === 'judul' || k === 'title') meta.judul = v;
+            if (k === 'tanggal' || k === 'date') meta.tanggal = v;
+            if (k === 'bab' || k === 'kategori' || k === 'chapter') meta.bab = v;
+            consumed = i + 1;
+          } else {
+            break;
+          }
+        }
+        if (consumed > 0) body = lines.slice(consumed).join('\n').trim();
       }
+
+      // Hilangkan tab 'Esai' agar semua tergabung di 'Refleksi Sosial'
+      if (!meta.bab || meta.bab.toLowerCase() === 'esai') meta.bab = 'Refleksi Sosial';
       meta.body = body;
       return meta;
     }
@@ -652,7 +680,7 @@
     }
 
     function renderTabs() {
-      const chapters = ['Semua', ...new Set(essays.map(e => e.bab || 'Esai'))];
+      const chapters = ['Semua', ...new Set(essays.map(e => e.bab || 'Refleksi Sosial'))];
       document.getElementById('chapterTabs').innerHTML = chapters.map(ch =>
         `<button class="tab ${ch === activeChapter ? 'active' : ''}" onclick="setChapter('${ch.replace(/'/g, "\\'")}')">${ch}</button>`
       ).join('');
@@ -667,7 +695,7 @@
     function renderList() {
       const q = document.getElementById('searchInput').value.trim().toLowerCase();
       const filtered = essays.filter(e => {
-        const okCh = activeChapter === 'Semua' || (e.bab || 'Esai') === activeChapter;
+        const okCh = activeChapter === 'Semua' || (e.bab || 'Refleksi Sosial') === activeChapter;
         const okQ = !q || e.judul.toLowerCase().includes(q) || e.body.toLowerCase().includes(q);
         return okCh && okQ;
       });
@@ -690,7 +718,7 @@
               <h2>${e.judul}</h2>
               <p class="essay-excerpt">${excerpt}</p>
               <div class="essay-tags">
-                <span>${e.bab || 'Esai'}</span>
+                <span>${e.bab || 'Refleksi Sosial'}</span>
                 <span>•</span>
                 <span>${readTime(e.body)}</span>
               </div>
@@ -710,7 +738,7 @@
       document.getElementById('fontDecBtn').style.display = 'inline-flex';
       document.getElementById('fontIncBtn').style.display = 'inline-flex';
 
-      document.getElementById('readerChapter').textContent = e.bab || 'Esai';
+      document.getElementById('readerChapter').textContent = e.bab || 'Refleksi Sosial';
       document.getElementById('readerTitle').textContent = e.judul;
       document.getElementById('readerDate').textContent = fmtDate(e.tanggal);
       document.getElementById('readerTime').textContent = readTime(e.body);
