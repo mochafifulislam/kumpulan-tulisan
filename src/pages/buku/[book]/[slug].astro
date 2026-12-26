@@ -1,0 +1,61 @@
+---
+import BaseLayout from '../../../layouts/BaseLayout.astro';
+import Giscus from '../../../components/Giscus.astro';
+import { getAllBooks, fmtDate } from '../../../utils/essays';
+
+export function getStaticPaths() {
+  const paths = [];
+  for (const book of getAllBooks()) {
+    book.essays.forEach((essay, idx) => {
+      paths.push({
+        params: { book: book.slug, slug: essay.slug },
+        props: {
+          book,
+          essay,
+          prev: book.essays[idx - 1] || null,
+          next: book.essays[idx + 1] || null,
+        },
+      });
+    });
+  }
+  return paths;
+}
+
+const { book, essay, prev, next } = Astro.props;
+---
+<BaseLayout title={`${essay.judul} — ${book.title}`} description={essay.excerpt} showFontControls={true}>
+  <article class="reader-wrap">
+    <a class="back-link" href={`/buku/${book.slug}`}>← Kembali ke Daftar Tulisan</a>
+    <div class="reader-chapter">{book.title}</div>
+    <h1 class="reader-title">{essay.judul}</h1>
+    <div class="reader-meta">
+      <div>
+        <span>{fmtDate(essay.tanggal)}</span>
+        <span style="margin:0 8px;">•</span>
+        <span>{essay.readTime}</span>
+      </div>
+    </div>
+    <div class="reader-content" id="readerContent" set:html={essay.html} />
+
+    <div class="reader-nav">
+      <div>
+        {prev && (
+          <a class="reader-nav-btn" href={`/buku/${book.slug}/${prev.slug}`}>
+            <span class="reader-nav-label">← Sebelumnya</span>
+            <span class="reader-nav-title">{prev.judul}</span>
+          </a>
+        )}
+      </div>
+      <div>
+        {next && (
+          <a class="reader-nav-btn next" href={`/buku/${book.slug}/${next.slug}`}>
+            <span class="reader-nav-label">Selanjutnya →</span>
+            <span class="reader-nav-title">{next.judul}</span>
+          </a>
+        )}
+      </div>
+    </div>
+
+    <Giscus />
+  </article>
+</BaseLayout>

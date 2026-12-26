@@ -1,0 +1,47 @@
+---
+/**
+ * Komentar berbasis GitHub Discussions (Giscus).
+ * Otomatis sinkron dengan tema gelap/terang situs.
+ */
+---
+<section class="comments-section" aria-label="Komentar">
+  <h2 class="comments-title">Tanggapan &amp; Diskusi</h2>
+  <div id="giscus-container"></div>
+</section>
+
+<script is:inline>
+  (function () {
+    const container = document.getElementById('giscus-container');
+    if (!container) return;
+
+    const getTheme = () =>
+      document.documentElement.getAttribute('data-theme') === 'dark' ? 'noborder_dark' : 'noborder_light';
+
+    const script = document.createElement('script');
+    script.src = 'https://giscus.app/client.js';
+    script.setAttribute('data-repo', 'mochafifulislam/kumpulan-tulisan');
+    script.setAttribute('data-repo-id', 'R_kgDOWiAUHg');
+    script.setAttribute('data-category', 'Announcements');
+    script.setAttribute('data-category-id', 'DIC_kwDOWiAUHs4DOZGz');
+    script.setAttribute('data-mapping', 'pathname');
+    script.setAttribute('data-strict', '0');
+    script.setAttribute('data-reactions-enabled', '1');
+    script.setAttribute('data-emit-metadata', '0');
+    script.setAttribute('data-input-position', 'bottom');
+    script.setAttribute('data-theme', getTheme());
+    script.setAttribute('data-lang', 'id');
+    script.crossOrigin = 'anonymous';
+    script.async = true;
+    container.appendChild(script);
+
+    // Sinkronkan tema Giscus saat tombol ganti tema diklik
+    window.addEventListener('theme-change', (e) => {
+      const iframe = document.querySelector('iframe.giscus-frame');
+      if (!iframe) return;
+      iframe.contentWindow.postMessage(
+        { giscus: { setConfig: { theme: e.detail === 'dark' ? 'noborder_dark' : 'noborder_light' } } },
+        'https://giscus.app'
+      );
+    });
+  })();
+</script>

@@ -1,0 +1,132 @@
+---
+import { getAllEssays, fmtDate } from '../utils/essays';
+
+const newest = getAllEssays()
+  .sort((a, b) => b.tanggal.localeCompare(a.tanggal))
+  .slice(0, 5);
+---
+
+<div class="notif-wrap">
+  <button
+    class="btn-ghost btn-border notif-btn"
+    id="notifBtn"
+    title="Pembaruan tulisan & buku baru"
+    aria-label="Notifikasi"
+    type="button"
+  >
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"></path>
+      <path d="M13.73 21a2 2 0 0 1-3.46 0"></path>
+    </svg>
+    <span class="notif-dot" id="notifDot"></span>
+  </button>
+
+  <div class="notif-panel" id="notifPanel">
+    <div class="notif-head">
+      <span class="notif-head-title">Pembaruan</span>
+      <button class="notif-mark" id="notifMarkAll" type="button">Tandai dibaca</button>
+    </div>
+    <div class="notif-list" id="notifList">
+      {newest.length === 0 ? (
+        <div class="notif-empty">Belum ada pembaruan.</div>
+      ) : (
+        newest.map((e) => (
+          <a
+            class="notif-item"
+            href={`/buku/${e.bookSlug}/${e.slug}`}
+            data-slug={e.slug}
+          >
+            <div class="notif-item-top">
+              <span class="notif-item-book">{e.bab}</span>
+              <span class="notif-badge-new" style="display:none;">BARU</span>
+            </div>
+            <div class="notif-item-title">{e.judul}</div>
+            <div class="notif-item-date">{fmtDate(e.tanggal)}</div>
+          </a>
+        ))
+      )}
+    </div>
+  </div>
+</div>
+
+<script is:inline>
+  (function () {
+    const SEEN_KEY = 'esai_seen_slugs_v1';
+    const items = Array.from(document.querySelectorAll('.notif-item'));
+    const allSlugs = items.map((el) => el.dataset.slug);
+    const dot = document.getElementById('notifDot');
+    const panel = document.getElementById('notifPanel');
+    const btn = document.getElementById('notifBtn');
+    const markBtn = document.getElementById('notifMarkAll');
+
+    function getSeen() {
+      try {
+        return new Set(JSON.parse(localStorage.getItem(SEEN_KEY) || '[]'));
+      } catch {
+        return new Set();
+      }
+    }
+
+    function saveSeen(set) {
+      localStorage.setItem(SEEN_KEY, JSON.stringify([...set]));
+    }
+
+    function render() {
+      const isFirstVisit = !localStorage.getItem(SEEN_KEY);
+      const seen = getSeen();
+
+      if (isFirstVisit && allSlugs.length > 0) {
+        // Tandai semua sebagai sudah dibaca kecuali 1 tulisan terbaru
+        allSlugs.slice(1).forEach((s) => seen.add(s));
+        saveSeen(seen);
+      }
+
+      let unread = 0;
+      items.forEach((el) => {
+        const badge = el.querySelector('.notif-badge-new');
+        const isUnread = !seen.has(el.dataset.slug);
+        el.classList.toggle('unread', isUnread);
+        if (badge) badge.style.display = isUnread ? 'inline-block' : 'none';
+        if (isUnread) unread++;
+      });
+
+      if (dot) {
+        if (unread > 0) {
+          dot.textContent = unread > 9 ? '9+' : String(unread);
+          dot.classList.add('show');
+        } else {
+          dot.classList.remove('show');
+        }
+      }
+    }
+
+    btn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      panel?.classList.toggle('open');
+    });
+
+    markBtn?.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const seen = getSeen();
+      allSlugs.forEach((s) => seen.add(s));
+      saveSeen(seen);
+      render();
+    });
+
+    items.forEach((el) => {
+      el.addEventListener('click', () => {
+        const seen = getSeen();
+        seen.add(el.dataset.slug);
+        saveSeen(seen);
+      });
+    });
+
+    document.addEventListener('click', (e) => {
+      if (panel && btn && !panel.contains(e.target) && !btn.contains(e.target)) {
+        panel.classList.remove('open');
+      }
+    });
+
+    render();
+  })();
+</script>

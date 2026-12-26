@@ -1,0 +1,45 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import { getAllBooks, getAllEssays, fmtDate, roman } from '../utils/essays';
+
+const books = getAllBooks();
+const totalEssays = getAllEssays().length;
+---
+<BaseLayout title="Moch Afiful Islam — Kumpulan Tulisan">
+  <section>
+    <div class="hero">
+      <div class="hero-eyebrow">Catatan &amp; Kumpulan Esai</div>
+      <h1>Himpunan tulisan yang dirawat perlahan menuju sebuah buku.</h1>
+      <p>Hai, semuanya! Salam kenal namaku Afiful Islam, lulusan Universitas Brawijaya yang juga aktif menulis mengenai beberapa hal. Terima kasih sudah berkunjung dan selamat membaca!</p>
+    </div>
+
+    <div class="shelf-header">
+      <span class="shelf-title">Rak Buku</span>
+      <span class="shelf-count">{books.length} Buku • {totalEssays} Tulisan</span>
+    </div>
+
+    <div class="book-grid">
+      {books.map((book) => (
+        <a class="book-card" href={`/buku/${book.slug}`}>
+          <div class="book-cover">
+            <div class="cover-top">Buku {roman(book.vol)}</div>
+            <div class="cover-main">
+              <div class="cover-title">{book.title}</div>
+              <div class="cover-line"></div>
+            </div>
+            <div class="cover-bottom">
+              <span>Afiful Islam</span>
+              <span>{book.essays.length} tulisan</span>
+            </div>
+          </div>
+          <div class="book-meta">
+            <div class="book-meta-title">{book.title}</div>
+            <div class="book-meta-sub">
+              {book.essays.length} tulisan • Terakhir {fmtDate(book.essays[book.essays.length - 1].tanggal)}
+            </div>
+          </div>
+        </a>
+      ))}
+    </div>
+  </section>
+</BaseLayout>
