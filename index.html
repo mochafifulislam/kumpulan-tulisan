@@ -1,0 +1,920 @@
+<!DOCTYPE html>
+<html lang="id" data-theme="paper">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Moch Afiful Islam — Kumpulan Esai</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <style>
+    :root {
+      --bg: #faf8f5;
+      --surface: #f2efe9;
+      --ink: #1e1c1a;
+      --ink-soft: #5c5752;
+      --ink-muted: #8c857d;
+      --border: #e4ded5;
+      --accent: #9a3412;
+      --accent-soft: rgba(154, 52, 18, 0.08);
+      --font-serif: 'Newsreader', Georgia, 'Times New Roman', serif;
+      --font-sans: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    [data-theme="dark"] {
+      --bg: #171614;
+      --surface: #211f1c;
+      --ink: #ece8e1;
+      --ink-soft: #b2aaa0;
+      --ink-muted: #7e776f;
+      --border: #2e2b27;
+      --accent: #e07a5f;
+      --accent-soft: rgba(224, 122, 95, 0.12);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      transition: background 0.3s ease, color 0.3s ease;
+    }
+
+    /* Reading Progress Bar */
+    #progressBar {
+      position: fixed;
+      top: 0;
+      left: 0;
+      height: 2px;
+      width: 0%;
+      background: var(--accent);
+      z-index: 100;
+      transition: width 0.08s linear;
+    }
+
+    /* Top Minimal Header */
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: color-mix(in srgb, var(--bg) 88%, transparent);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border);
+    }
+
+    .nav-inner {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 0 24px;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+
+    .brand {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      color: var(--ink);
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--ink-soft);
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 500;
+      padding: 6px 10px;
+      border-radius: 6px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+    .btn-ghost:hover {
+      background: var(--surface);
+      color: var(--ink);
+    }
+
+    .btn-border {
+      border-color: var(--border);
+    }
+
+    /* Main Container */
+    .container {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 56px 24px 96px;
+    }
+
+    /* Hero / Book Intro */
+    .hero {
+      max-width: 680px;
+      margin-bottom: 56px;
+    }
+
+    .hero-eyebrow {
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero h1 {
+      font-family: var(--font-serif);
+      font-size: clamp(2.1rem, 4.2vw, 3.1rem);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .hero p {
+      font-family: var(--font-serif);
+      font-size: 1.12rem;
+      color: var(--ink-soft);
+      line-height: 1.7;
+    }
+
+    .hero-meta {
+      margin-top: 22px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 18px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+    }
+
+    /* Filter Tabs */
+    .filter-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 16px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .tab {
+      background: transparent;
+      border: none;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 500;
+      color: var(--ink-muted);
+      padding: 6px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .tab:hover { color: var(--ink); background: var(--surface); }
+    .tab.active {
+      background: var(--ink);
+      color: var(--bg);
+    }
+
+    .search-inline {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      background: var(--surface);
+      padding: 6px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      min-width: 220px;
+    }
+    .search-inline input {
+      border: none;
+      background: transparent;
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      width: 100%;
+      outline: none;
+    }
+    .search-inline input::placeholder { color: var(--ink-muted); }
+
+    /* Table of Contents / Essay List */
+    .essay-row {
+      display: grid;
+      grid-template-columns: 56px 1fr auto;
+      gap: 24px;
+      align-items: baseline;
+      padding: 28px 12px;
+      margin: 0 -12px;
+      border-bottom: 1px solid var(--border);
+      border-radius: 10px;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+    .essay-row:hover {
+      background: var(--surface);
+    }
+
+    .essay-num {
+      font-family: var(--font-serif);
+      font-style: italic;
+      font-size: 1rem;
+      color: var(--ink-muted);
+    }
+
+    .essay-info h2 {
+      font-family: var(--font-serif);
+      font-size: 1.48rem;
+      font-weight: 500;
+      letter-spacing: -0.015em;
+      line-height: 1.3;
+      color: var(--ink);
+      margin-bottom: 6px;
+      transition: color 0.2s ease;
+    }
+    .essay-row:hover .essay-info h2 {
+      color: var(--accent);
+    }
+
+    .essay-excerpt {
+      font-family: var(--font-serif);
+      font-size: 1rem;
+      color: var(--ink-soft);
+      line-height: 1.65;
+      max-width: 620px;
+    }
+
+    .essay-tags {
+      margin-top: 10px;
+      font-size: 0.76rem;
+      color: var(--ink-muted);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .essay-side {
+      text-align: right;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+      white-space: nowrap;
+    }
+
+    /* Full Reader View */
+    #readerView {
+      display: none;
+      max-width: 680px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.82rem;
+      color: var(--ink-muted);
+      background: none;
+      border: none;
+      cursor: pointer;
+      margin-bottom: 40px;
+      font-family: var(--font-sans);
+      transition: color 0.2s;
+    }
+    .back-link:hover { color: var(--ink); }
+
+    .reader-chapter {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: var(--accent);
+      font-weight: 600;
+      margin-bottom: 12px;
+    }
+
+    .reader-title {
+      font-family: var(--font-serif);
+      font-size: clamp(2rem, 4vw, 2.75rem);
+      font-weight: 500;
+      line-height: 1.18;
+      letter-spacing: -0.02em;
+      margin-bottom: 18px;
+    }
+
+    .reader-meta {
+      font-size: 0.84rem;
+      color: var(--ink-muted);
+      padding-bottom: 28px;
+      margin-bottom: 36px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    /* Comfortable Literary Body */
+    .reader-content {
+      font-family: var(--font-serif);
+      font-size: var(--reader-font-size, 1.16rem);
+      line-height: 1.88;
+      color: var(--ink);
+    }
+
+    .reader-content p {
+      margin-bottom: 1.55em;
+      text-align: left;
+    }
+
+    .reader-content > p:first-of-type::first-letter {
+      float: left;
+      font-family: var(--font-serif);
+      font-size: 4.1rem;
+      line-height: 0.78;
+      font-weight: 600;
+      padding-right: 0.14em;
+      padding-top: 0.08em;
+      color: var(--accent);
+    }
+
+    .reader-content h2 {
+      font-family: var(--font-serif);
+      font-size: 1.48rem;
+      font-weight: 600;
+      margin: 2.2em 0 0.7em;
+      letter-spacing: -0.01em;
+    }
+
+    .reader-content h3 {
+      font-family: var(--font-sans);
+      font-size: 0.95rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--ink-soft);
+      margin: 2em 0 0.8em;
+    }
+
+    .reader-content blockquote {
+      margin: 1.8em 0;
+      padding: 4px 0 4px 22px;
+      border-left: 2px solid var(--accent);
+      font-style: italic;
+      color: var(--ink-soft);
+      font-size: 1.08em;
+    }
+
+    .reader-content hr {
+      border: none;
+      text-align: center;
+      margin: 2.5em 0;
+      color: var(--ink-muted);
+    }
+    .reader-content hr::after {
+      content: "✦   ✦   ✦";
+      font-size: 0.75rem;
+      letter-spacing: 0.4em;
+    }
+
+    .reader-content ul, .reader-content ol {
+      margin: 1em 0 1.6em 1.5em;
+    }
+    .reader-content li { margin-bottom: 0.5em; }
+
+    .reader-nav {
+      margin-top: 64px;
+      padding-top: 28px;
+      border-top: 1px solid var(--border);
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .reader-nav-btn {
+      background: transparent;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 16px 18px;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .reader-nav-btn:hover { background: var(--surface); border-color: var(--ink-muted); }
+    .reader-nav-btn.next { text-align: right; }
+    .reader-nav-label {
+      display: block;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--ink-muted);
+      margin-bottom: 4px;
+    }
+    .reader-nav-title {
+      font-family: var(--font-serif);
+      font-size: 1.02rem;
+      color: var(--ink);
+    }
+
+    /* Footer */
+    footer {
+      max-width: 1040px;
+      margin: 0 auto;
+      padding: 28px 24px 48px;
+      border-top: 1px solid var(--border);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 0.78rem;
+      color: var(--ink-muted);
+    }
+
+    /* Modal */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.45);
+      backdrop-filter: blur(4px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      z-index: 60;
+    }
+    .modal-overlay.open { display: flex; }
+    .modal {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      max-width: 440px;
+      width: 100%;
+      padding: 28px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.18);
+    }
+    .modal h3 {
+      font-family: var(--font-serif);
+      font-size: 1.35rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+    }
+    .modal p {
+      font-size: 0.84rem;
+      color: var(--ink-soft);
+      margin-bottom: 20px;
+      line-height: 1.55;
+    }
+    .field { margin-bottom: 14px; }
+    .field label {
+      display: block;
+      font-size: 0.76rem;
+      font-weight: 600;
+      color: var(--ink-soft);
+      margin-bottom: 5px;
+    }
+    .field input {
+      width: 100%;
+      padding: 9px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--ink);
+      font-family: var(--font-sans);
+      font-size: 0.85rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--accent); }
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 22px;
+    }
+    .btn-primary {
+      background: var(--ink);
+      color: var(--bg);
+      border: none;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .btn-primary:hover { opacity: 0.9; }
+
+    /* Toast */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(16px);
+      background: var(--ink);
+      color: var(--bg);
+      padding: 9px 18px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      opacity: 0;
+      pointer-events: none;
+      transition: all 0.25s ease;
+      z-index: 80;
+    }
+    #toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    @media (max-width: 680px) {
+      .essay-row { grid-template-columns: 1fr; gap: 6px; padding: 22px 8px; }
+      .essay-side { text-align: left; }
+      .reader-nav { grid-template-columns: 1fr; }
+      .reader-nav-btn.next { text-align: left; }
+      .search-inline { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <div id="progressBar"></div>
+
+  <header>
+    <div class="nav-inner">
+      <a class="brand" onclick="showHome()">Moch Afiful Islam</a>
+      <div class="nav-actions">
+        <button class="btn-ghost" id="fontDecBtn" title="Perkecil Huruf" style="display:none;" onclick="changeFont(-0.08)">A-</button>
+        <button class="btn-ghost" id="fontIncBtn" title="Perbesar Huruf" style="display:none;" onclick="changeFont(0.08)">A+</button>
+        <button class="btn-ghost btn-border" onclick="toggleTheme()" id="themeBtn">Malam</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <!-- HOME / DAFTAR ISI BUKU -->
+    <section id="homeView">
+      <div class="hero">
+        <div class="hero-eyebrow">Catatan &amp; Kumpulan Esai</div>
+        <h1>Himpunan tulisan yang dirawat perlahan menuju sebuah buku.</h1>
+        <p>Esai tentang adab, waktu, perjalanan, dan hal-hal kecil yang layak dicatat sebelum berlalu. Setiap bab diperbarui langsung dari berkas Markdown.</p>
+        <div class="hero-meta">
+          <span id="statCount">3 Esai</span>
+          <span>•</span>
+          <span id="statSource">Sumber: Draf Lokal</span>
+          <span>•</span>
+          <button class="btn-ghost" style="padding:2px 6px; color:var(--accent);" onclick="openModal()">Hubungkan GitHub</button>
+        </div>
+      </div>
+
+      <div class="filter-bar">
+        <div class="tabs" id="chapterTabs"></div>
+        <div class="search-inline">
+          <input type="text" id="searchInput" placeholder="Cari judul atau kata kunci..." />
+        </div>
+      </div>
+
+      <div id="essayList"></div>
+    </section>
+
+    <!-- READER VIEW -->
+    <article id="readerView">
+      <button class="back-link" onclick="showHome()">← Kembali ke Daftar Isi</button>
+      <div class="reader-chapter" id="readerChapter"></div>
+      <h1 class="reader-title" id="readerTitle"></h1>
+      <div class="reader-meta">
+        <div>
+          <span id="readerDate"></span>
+          <span style="margin:0 8px;">•</span>
+          <span id="readerTime"></span>
+        </div>
+        <button class="btn-ghost btn-border" onclick="copyLink()">Salin tautan</button>
+      </div>
+      <div class="reader-content" id="readerContent"></div>
+      <div class="reader-nav" id="readerNav"></div>
+    </article>
+  </main>
+
+  <footer>
+    <span>© 2026 Moch Afiful Islam</span>
+    <span>Ditulis dalam Markdown • Siap dibukukan</span>
+  </footer>
+
+  <!-- Modal Config GitHub -->
+  <div class="modal-overlay" id="modalOverlay" onclick="if(event.target===this) closeModal()">
+    <div class="modal">
+      <h3>Hubungkan Repositori GitHub</h3>
+      <p>Masukkan repositori publik yang menyimpan file <code>.md</code> esai kamu. Daftar tulisan, bab, dan jumlah esai akan menyesuaikan otomatis.</p>
+      <div class="field">
+        <label>Username GitHub</label>
+        <input id="cfgOwner" type="text" placeholder="mochafifulislam" />
+      </div>
+      <div class="field">
+        <label>Nama Repository</label>
+        <input id="cfgRepo" type="text" placeholder="kumpulan-esai" />
+      </div>
+      <div class="field">
+        <label>Nama Folder Esai</label>
+        <input id="cfgFolder" type="text" value="esai" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn-ghost" onclick="closeModal()">Batal</button>
+        <button class="btn-primary" onclick="saveConfig()">Simpan &amp; Muat</button>
+      </div>
+    </div>
+  </div>
+
+  <div id="toast">Tautan disalin</div>
+
+  <script>
+    const CONFIG_KEY = 'esai_book_gh_cfg';
+    const THEME_KEY = 'esai_book_theme';
+
+    const SAMPLE_ESSAYS = [
+      {
+        slug: 'persaudaraan-muslim',
+        judul: 'Persaudaraan Muslim',
+        tanggal: '2024-09-10',
+        bab: 'Refleksi Sosial',
+        body: `Hidup di dunia merupakan transit sebelum manusia hidup kekal di akhirat. Tentunya dalam hidup di dunia kita tidak bisa sendiri, karena manusia merupakan makhluk lemah yang membutuhkan manusia lainnya dalam melakukan aktivitas yaumiyyah.
+
+Dalam berinteraksi dengan orang lain, kita perlu memperhatikan tata krama dan adab agar tidak terjadi salah paham maupun permusuhan antar sesama. Dalam Islam dikenal sebutan *ukhuwwah islamiyyah* yang berarti persaudaraan sesama muslim—sebuah bentuk interaksi yang tidak berhenti pada sapaan, melainkan kesediaan untuk saling menjaga marwah.
+
+> Persaudaraan sejati diuji bukan saat keadaan lapang, melainkan ketika perbedaan cara pandang menuntut kelapangan dada.
+
+Pada akhirnya, merawat persaudaraan adalah investasi jangka panjang: baik untuk ketenangan ruang sosial hari ini maupun bekal yang akan kita bawa kelak.`
+      },
+      {
+        slug: 'hifzhul-lisan',
+        judul: 'Hifzhul Lisan (Khutbah Jumat)',
+        tanggal: '2024-03-01',
+        bab: 'Refleksi Sosial',
+        body: `Setiap manusia pasti menginginkan keselamatan pada setiap urusan hidupnya. Ketika kita melakukan perjalanan—dari rumah ke kampus misalnya—sudah pasti kita mengharapkan keselamatan di sepanjang jalan.
+
+Namun keselamatan sering kali bukan hanya tentang apa yang menimpa kita dari luar, melainkan apa yang keluar dari diri kita sendiri, terutama melalui lisan. Di era ketika setiap orang dapat mengetik dan menyebarkan opini dalam hitungan detik, menjaga lisan berarti pula menjaga jari dan tulisan.
+
+---
+
+Menulis dengan hati-hati, menahan diri dari komentar yang tak perlu, dan memilih kata yang membangun adalah bentuk sederhana dari *hifzhul lisan* di ruang digital.`
+      },
+      {
+        slug: 'catatan-tentang-waktu-yang-pulang',
+        judul: 'Catatan Kecil Tentang Waktu yang Pulang',
+        tanggal: '2026-12-20',
+        bab: 'Perjalanan',
+        body: `Ada fase ketika kita merasa semua hal harus selesai secepat mungkin. Kita mengukur hari dari seberapa panjang daftar tugas yang tercentang, seberapa cepat langkah mengejar target berikutnya, lalu lupa menoleh sejenak untuk menikmati proses yang sedang dijalani.
+
+Padahal, tulisan yang jujur justru lahir ketika kita memberi ruang bagi jeda. Seperti halnya sebuah buku yang disusun perlahan dari satu esai ke esai lain, tidak ada bab yang perlu dipaksa matang dalam semalam.`
+      }
+    ];
+
+    let essays = [];
+    let activeChapter = 'Semua';
+    let currentIndex = -1;
+    let fontSize = 1.16;
+
+    function initTheme() {
+      const saved = localStorage.getItem(THEME_KEY) || 'paper';
+      document.documentElement.setAttribute('data-theme', saved);
+      document.getElementById('themeBtn').textContent = saved === 'dark' ? 'Kertas' : 'Malam';
+    }
+
+    function toggleTheme() {
+      const cur = document.documentElement.getAttribute('data-theme');
+      const next = cur === 'dark' ? 'paper' : 'dark';
+      document.documentElement.setAttribute('data-theme', next);
+      localStorage.setItem(THEME_KEY, next);
+      document.getElementById('themeBtn').textContent = next === 'dark' ? 'Kertas' : 'Malam';
+    }
+
+    function changeFont(delta) {
+      fontSize = Math.min(1.42, Math.max(0.98, fontSize + delta));
+      document.getElementById('readerContent').style.setProperty('--reader-font-size', fontSize + 'rem');
+    }
+
+    function parseMD(raw, slug) {
+      const meta = { slug, judul: slug.replace(/[-_]/g, ' '), tanggal: new Date().toISOString().slice(0, 10), bab: 'Esai' };
+      let body = raw.trim();
+      if (body.startsWith('---')) {
+        const end = body.indexOf('\n---', 3);
+        if (end !== -1) {
+          body.slice(3, end).split(/\r?\n/).forEach(line => {
+            const idx = line.indexOf(':');
+            if (idx === -1) return;
+            const k = line.slice(0, idx).trim().toLowerCase();
+            const v = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+            if (k === 'judul' || k === 'title') meta.judul = v;
+            if (k === 'tanggal' || k === 'date') meta.tanggal = v;
+            if (k === 'bab' || k === 'kategori' || k === 'chapter') meta.bab = v;
+          });
+          body = body.slice(end + 4).trim();
+        }
+      }
+      meta.body = body;
+      return meta;
+    }
+
+    function stripMD(md) {
+      return md.replace(/^#+\s+/gm, '').replace(/[*_>`~-]/g, '').replace(/\s+/g, ' ').trim();
+    }
+
+    function fmtDate(dStr) {
+      const d = new Date(dStr + 'T00:00:00');
+      return isNaN(d) ? dStr : d.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+    }
+
+    function readTime(md) {
+      const w = stripMD(md).split(/\s+/).filter(Boolean).length;
+      return Math.max(1, Math.ceil(w / 200)) + ' mnt baca';
+    }
+
+    function roman(n) {
+      const map = [[10,'X'],[9,'IX'],[5,'V'],[4,'IV'],[1,'I']];
+      let res = '';
+      for (const [val, sym] of map) {
+        while (n >= val) { res += sym; n -= val; }
+      }
+      return res || String(n);
+    }
+
+    async function loadEssays() {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}'); } catch (e) {}
+
+      if (!cfg.owner || !cfg.repo) {
+        essays = SAMPLE_ESSAYS.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        document.getElementById('statSource').textContent = 'Sumber: Draf Lokal';
+        renderTabs();
+        renderList();
+        return;
+      }
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}/contents/${cfg.folder || 'esai'}`);
+        if (!res.ok) throw new Error();
+        const files = (await res.json()).filter(f => f.type === 'file' && f.name.endsWith('.md'));
+        if (!files.length) throw new Error();
+        const loaded = await Promise.all(files.map(async f => {
+          const t = await (await fetch(f.download_url)).text();
+          return parseMD(t, f.name.replace(/\.md$/i, ''));
+        }));
+        essays = loaded.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        document.getElementById('statSource').textContent = `GitHub: ${cfg.owner}/${cfg.repo}`;
+      } catch (e) {
+        essays = SAMPLE_ESSAYS.slice().sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        document.getElementById('statSource').textContent = 'Sumber: Draf Lokal (Gagal sync)';
+        toast('Repo GitHub tidak dapat dimuat');
+      }
+      renderTabs();
+      renderList();
+    }
+
+    function renderTabs() {
+      const chapters = ['Semua', ...new Set(essays.map(e => e.bab || 'Esai'))];
+      document.getElementById('chapterTabs').innerHTML = chapters.map(ch =>
+        `<button class="tab ${ch === activeChapter ? 'active' : ''}" onclick="setChapter('${ch.replace(/'/g, "\\'")}')">${ch}</button>`
+      ).join('');
+    }
+
+    function setChapter(ch) {
+      activeChapter = ch;
+      renderTabs();
+      renderList();
+    }
+
+    function renderList() {
+      const q = document.getElementById('searchInput').value.trim().toLowerCase();
+      const filtered = essays.filter(e => {
+        const okCh = activeChapter === 'Semua' || (e.bab || 'Esai') === activeChapter;
+        const okQ = !q || e.judul.toLowerCase().includes(q) || e.body.toLowerCase().includes(q);
+        return okCh && okQ;
+      });
+
+      document.getElementById('statCount').textContent = `${essays.length} Esai`;
+
+      if (!filtered.length) {
+        document.getElementById('essayList').innerHTML = `<p style="padding:48px 0; text-align:center; color:var(--ink-muted); font-family:var(--font-serif);">Tidak ada tulisan yang ditemukan.</p>`;
+        return;
+      }
+
+      document.getElementById('essayList').innerHTML = filtered.map((e, idx) => {
+        const plain = stripMD(e.body);
+        const excerpt = plain.length > 165 ? plain.slice(0, 165).trim() + '…' : plain;
+        const globalIdx = essays.findIndex(x => x.slug === e.slug);
+        return `
+          <article class="essay-row" onclick="openEssay(${globalIdx})">
+            <div class="essay-num">${roman(filtered.length - idx)}.</div>
+            <div class="essay-info">
+              <h2>${e.judul}</h2>
+              <p class="essay-excerpt">${excerpt}</p>
+              <div class="essay-tags">
+                <span>${e.bab || 'Esai'}</span>
+                <span>•</span>
+                <span>${readTime(e.body)}</span>
+              </div>
+            </div>
+            <div class="essay-side">${fmtDate(e.tanggal)}</div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function openEssay(idx) {
+      const e = essays[idx];
+      if (!e) return;
+      currentIndex = idx;
+      document.getElementById('homeView').style.display = 'none';
+      document.getElementById('readerView').style.display = 'block';
+      document.getElementById('fontDecBtn').style.display = 'inline-flex';
+      document.getElementById('fontIncBtn').style.display = 'inline-flex';
+
+      document.getElementById('readerChapter').textContent = e.bab || 'Esai';
+      document.getElementById('readerTitle').textContent = e.judul;
+      document.getElementById('readerDate').textContent = fmtDate(e.tanggal);
+      document.getElementById('readerTime').textContent = readTime(e.body);
+      document.getElementById('readerContent').innerHTML = marked.parse(e.body);
+
+      const prev = essays[idx + 1];
+      const next = essays[idx - 1];
+      document.getElementById('readerNav').innerHTML = `
+        <div>${prev ? `<button class="reader-nav-btn" style="width:100%" onclick="openEssay(${idx + 1})"><span class="reader-nav-label">← Sebelumnya</span><span class="reader-nav-title">${prev.judul}</span></button>` : ''}</div>
+        <div>${next ? `<button class="reader-nav-btn next" style="width:100%" onclick="openEssay(${idx - 1})"><span class="reader-nav-label">Selanjutnya →</span><span class="reader-nav-title">${next.judul}</span></button>` : ''}</div>
+      `;
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function showHome() {
+      document.getElementById('readerView').style.display = 'none';
+      document.getElementById('homeView').style.display = 'block';
+      document.getElementById('fontDecBtn').style.display = 'none';
+      document.getElementById('fontIncBtn').style.display = 'none';
+      document.getElementById('progressBar').style.width = '0%';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+      if (document.getElementById('readerView').style.display !== 'block') return;
+      const h = document.documentElement;
+      const pct = (h.scrollTop / (h.scrollHeight - h.clientHeight)) * 100;
+      document.getElementById('progressBar').style.width = Math.min(100, Math.max(0, pct)) + '%';
+    });
+
+    function copyLink() {
+      const e = essays[currentIndex];
+      const url = location.href.split('#')[0] + (e ? '#' + e.slug : '');
+      navigator.clipboard?.writeText(url);
+      toast('Tautan tulisan disalin');
+    }
+
+    function toast(msg) {
+      const t = document.getElementById('toast');
+      t.textContent = msg;
+      t.classList.add('show');
+      setTimeout(() => t.classList.remove('show'), 2000);
+    }
+
+    function openModal() {
+      let cfg = {};
+      try { cfg = JSON.parse(localStorage.getItem(CONFIG_KEY) || '{}'); } catch (e) {}
+      document.getElementById('cfgOwner').value = cfg.owner || '';
+      document.getElementById('cfgRepo').value = cfg.repo || '';
+      document.getElementById('cfgFolder').value = cfg.folder || 'esai';
+      document.getElementById('modalOverlay').classList.add('open');
+    }
+    function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); }
+    function saveConfig() {
+      localStorage.setItem(CONFIG_KEY, JSON.stringify({
+        owner: document.getElementById('cfgOwner').value.trim(),
+        repo: document.getElementById('cfgRepo').value.trim(),
+        folder: document.getElementById('cfgFolder').value.trim() || 'esai'
+      }));
+      closeModal();
+      loadEssays();
+    }
+
+    document.getElementById('searchInput').addEventListener('input', renderList);
+
+    initTheme();
+    loadEssays();
+  </script>
+</body>
+</html>
