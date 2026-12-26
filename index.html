@@ -582,22 +582,22 @@
     }
 
     function parseMD(raw, slug) {
-      const meta = { slug, judul: slug.replace(/[-_]/g, ' '), tanggal: new Date().toISOString().slice(0, 10), bab: 'Esai' };
-      let body = raw.trim();
-      if (body.startsWith('---')) {
-        const end = body.indexOf('\n---', 3);
-        if (end !== -1) {
-          body.slice(3, end).split(/\r?\n/).forEach(line => {
-            const idx = line.indexOf(':');
-            if (idx === -1) return;
-            const k = line.slice(0, idx).trim().toLowerCase();
-            const v = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
-            if (k === 'judul' || k === 'title') meta.judul = v;
-            if (k === 'tanggal' || k === 'date') meta.tanggal = v;
-            if (k === 'bab' || k === 'kategori' || k === 'chapter') meta.bab = v;
-          });
-          body = body.slice(end + 4).trim();
-        }
+      const cleanTitle = slug.replace(/^\d+[-_\s]*/, '').replace(/[-_]/g, ' ').replace(/\b\w/g, c => c.toUpperCase());
+      const meta = { slug, judul: cleanTitle, tanggal: new Date().toISOString().slice(0, 10), bab: 'Esai' };
+      // Bersihkan BOM UTF-8 & normalisasi line ending Windows (\r\n)
+      let body = raw.replace(/^\uFEFF/, '').replace(/\r\n/g, '\n').trim();
+      const fmMatch = body.match(/^---\s*\n([\s\S]*?)\n---\s*\n?([\s\S]*)$/);
+      if (fmMatch) {
+        fmMatch[1].split('\n').forEach(line => {
+          const idx = line.indexOf(':');
+          if (idx === -1) return;
+          const k = line.slice(0, idx).trim().toLowerCase();
+          const v = line.slice(idx + 1).trim().replace(/^["']|["']$/g, '');
+          if (k === 'judul' || k === 'title') meta.judul = v;
+          if (k === 'tanggal' || k === 'date') meta.tanggal = v;
+          if (k === 'bab' || k === 'kategori' || k === 'chapter') meta.bab = v;
+        });
+        body = fmMatch[2].trim();
       }
       meta.body = body;
       return meta;
