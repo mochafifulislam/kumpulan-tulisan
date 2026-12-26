@@ -1,6 +1,8 @@
 ---
-
-## judul: Persaudaraan Muslim tanggal: 2024-09-10 bab: Refleksi Sosial
+judul: Persaudaraan Muslim
+tanggal: 2024-09-10
+bab: Refleksi Sosial
+---
 
 Hidup di dunia merupakan transit sebelum manusia hidup kekal di akhirat. Tentunya dalam hidup di dunia kita tidak bisa sendiri, karena manusia merupakan makhluk lemah yang membutuhkan manusia lainnya dalam melakukan aktivitas *yaumiyyah*.
 
