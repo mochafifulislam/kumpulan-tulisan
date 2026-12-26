@@ -902,7 +902,7 @@
           const t = await (await fetch(f.download_url)).text();
           return parseMD(t, f.name.replace(/\.md$/i, ''));
         }));
-        essays = loaded.sort((a, b) => b.tanggal.localeCompare(a.tanggal));
+        essays = loaded.sort((a, b) => a.tanggal.localeCompare(b.tanggal));
         renderShelf();
       } catch (e) {
         document.getElementById('shelfCount').textContent = 'Gagal memuat';
@@ -936,7 +936,7 @@
             </div>
             <div class="book-meta">
               <div class="book-meta-title">${title}</div>
-              <div class="book-meta-sub">${items.length} tulisan • Terakhir ${fmtDate(items[0].tanggal)}</div>
+              <div class="book-meta-sub">${items.length} tulisan • Terakhir ${fmtDate(items[items.length - 1].tanggal)}</div>
             </div>
           </div>
         `;
@@ -976,7 +976,7 @@
         const bIdx = bookEssays.findIndex(x => x.slug === e.slug);
         return `
           <article class="essay-row" onclick="openEssay(${bIdx})">
-            <div class="essay-num">${roman(filtered.length - idx)}.</div>
+            <div class="essay-num">${roman(idx + 1)}.</div>
             <div class="essay-info">
               <h3>${e.judul}</h3>
               <p class="essay-excerpt">${excerpt}</p>
@@ -1009,11 +1009,11 @@
       document.getElementById('readerTime').textContent = readTime(e.body);
       document.getElementById('readerContent').innerHTML = marked.parse(e.body);
 
-      const prev = bookEssays[idx + 1];
-      const next = bookEssays[idx - 1];
+      const prev = bookEssays[idx - 1];
+      const next = bookEssays[idx + 1];
       document.getElementById('readerNav').innerHTML = `
-        <div>${prev ? `<button class="reader-nav-btn" style="width:100%" onclick="openEssay(${idx + 1})"><span class="reader-nav-label">← Sebelumnya</span><span class="reader-nav-title">${prev.judul}</span></button>` : ''}</div>
-        <div>${next ? `<button class="reader-nav-btn next" style="width:100%" onclick="openEssay(${idx - 1})"><span class="reader-nav-label">Selanjutnya →</span><span class="reader-nav-title">${next.judul}</span></button>` : ''}</div>
+        <div>${prev ? `<button class="reader-nav-btn" style="width:100%" onclick="openEssay(${idx - 1})"><span class="reader-nav-label">← Sebelumnya</span><span class="reader-nav-title">${prev.judul}</span></button>` : ''}</div>
+        <div>${next ? `<button class="reader-nav-btn next" style="width:100%" onclick="openEssay(${idx + 1})"><span class="reader-nav-label">Selanjutnya →</span><span class="reader-nav-title">${next.judul}</span></button>` : ''}</div>
       `;
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
